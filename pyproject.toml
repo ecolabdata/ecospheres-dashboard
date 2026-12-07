@@ -5,8 +5,10 @@ description = "Superset instance for Ecosphères, deployed on dokku"
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
 dependencies = [
-    "apache-superset==6.0.0",
+    "apache-superset==6.1.0",
     "boto3",
+    # superset 6.1.0 imports cachetools (db_engine_specs/aws_iam.py) without declaring it
+    "cachetools",
     "gevent",
     "gunicorn",
     # https://github.com/apache/superset/issues/33162
@@ -16,7 +18,7 @@ dependencies = [
     "minicli",
     "pillow",
     "psycopg2-binary",
-    # superset 6.0.0 CLI imports rich without declaring it as a dependency
+    # superset 6.x CLI imports rich without declaring it as a dependency
     "rich",
     "sentry-sdk",
 ]
