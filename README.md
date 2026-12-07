@@ -4,7 +4,9 @@ Deploys a Superset instance on dokku.
 
 This uses a dedicated postgres DB for superset, identified by `DATABASE_URL`.
 
-Another DB is used and managed by `ecospheres-dashboard-backend`, identified in this project by `DOKKU_POSTGRES_AQUA_URL`.
+Two other DBs are managed by `ecospheres-dashboard-backend` and backed up by `cli.py`:
+- `DOKKU_POSTGRES_AQUA_URL`: demo
+- `DOKKU_POSTGRES_BLACK_URL`: prod
 
 
 ```shell
