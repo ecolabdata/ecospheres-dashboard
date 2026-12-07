@@ -19,3 +19,14 @@ dokku config:set SUPERSET_CONFIG_PATH=/app/superset_config.py FLASK_APP=superset
 ## Python & dependencies
 
 Dependencies are managed with [uv](https://docs.astral.sh/uv/) (`pyproject.toml` + `uv.lock`), and the dokku buildpack installs from `uv.lock`. The Python version in `.python-version` must be one supported by the pinned Superset release.
+
+## Local environment
+
+`docker compose` runs superset (built from `uv.lock`, Procfile command), redis and a postgres holding local copies of the three prod DBs under their prod names and hostnames, so the connections stored in superset work unchanged.
+
+```shell
+SECRET_KEY=$(dokku config:get dashboard SECRET_KEY) docker compose up -d
+make restore # replaces the local DBs with copies of dashboard, dashboard-backend and dashboard-backend-prod
+```
+
+`SECRET_KEY` must be prod's: superset encrypts the stored connection passwords with it. Superset is on http://localhost:8088, log in with your prod account.

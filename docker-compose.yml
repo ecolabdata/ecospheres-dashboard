@@ -1,0 +1,56 @@
+# Local copy of the dokku setup: docker compose up -d, then make restore.
+# Superset on http://localhost:8088
+services:
+  db:
+    image: postgres:16 # prod runs 16.4
+    restart: unless-stopped
+    environment:
+      POSTGRES_HOST_AUTH_METHOD: trust
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      default:
+        # prod hostnames, so the connections stored in superset's metadata resolve here
+        aliases:
+          - dokku-postgres-dashboard
+          - dokku-postgres-dashboard-backend
+          - dokku-postgres-dashboard-backend-prod
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7
+    restart: unless-stopped
+
+  app:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    restart: unless-stopped
+    # Procfile command, with fewer workers
+    command: gunicorn -w 2 -k gevent --worker-connections 1000 --timeout 120 -b 0.0.0.0:5000 --limit-request-line 0 --limit-request-field_size 0 "superset.app:create_app()"
+    environment:
+      DATABASE_URL: postgresql://postgres@dokku-postgres-dashboard:5432/dashboard
+      REDIS_URL: redis://redis:6379/0
+      # must be prod's: connection passwords in superset's metadata are encrypted with it
+      SECRET_KEY: ${SECRET_KEY:-}
+      SUPERSET_CONFIG_PATH: /app/superset_config.py
+      FLASK_APP: superset
+    ports:
+      - "127.0.0.1:8088:5000"
+    volumes:
+      - ./superset_config.py:/app/superset_config.py:ro
+      - ./robots.txt:/app/robots.txt:ro
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+volumes:
+  pgdata:
