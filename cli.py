@@ -18,6 +18,7 @@ if sentry_dsn := os.getenv("SENTRY_DSN"):
 DATABASES: dict[str, str] = {
     "dashboard": os.getenv("DATABASE_URL", ""),
     "dashboard_backend": os.getenv("DOKKU_POSTGRES_AQUA_URL", ""),
+    "dashboard_backend_prod": os.getenv("DOKKU_POSTGRES_BLACK_URL", ""),
 }
 BUCKET_NAME: str = "ecospheres-backups"
 
